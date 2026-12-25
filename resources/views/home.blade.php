@@ -89,54 +89,50 @@
                     </div>
                 </div>
 
-                <!-- Doctor Profile Card (Full-Bleed Portrait Layout, RTL & LTR Safe) -->
+                <!-- Doctor Profile Card (Full-Width Banner Layout, RTL & LTR Safe) -->
                 <div class="lg:col-span-6">
                     <div class="rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                        <div class="grid grid-cols-1 md:grid-cols-12 items-stretch">
-                            <!-- Full-Bleed Portrait Column -->
-                            <div class="md:col-span-5 h-80 sm:h-96 md:h-full min-h-[340px] md:min-h-[420px]">
-                                @php
-                                    $heroPhotoUrl = ($doctor ?? currentDoctor())?->photoUrl();
-                                    $heroDoctorName = $doctorProfile['name'] ?? __('brand_name');
-                                @endphp
-                                @if ($heroPhotoUrl)
-                                    <img
-                                        src="{{ $heroPhotoUrl }}"
-                                        alt="{{ $heroDoctorName }}"
-                                        width="500"
-                                        height="625"
-                                        loading="eager"
-                                        class="w-full h-full object-cover object-top"
-                                    />
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center bg-clinical-blue text-white text-6xl font-extrabold">
-                                        {{ ($doctor ?? currentDoctor())?->monogram($locale) ?? 'MD' }}
-                                    </div>
-                                @endif
-                            </div>
-
-                            <!-- Content Column -->
-                            <div class="md:col-span-7 p-6 md:p-10 flex flex-col justify-center text-start">
-                                <div class="text-center md:text-start">
-                                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-tight">
-                                        {{ $doctorProfile['name'] ?? __('brand_name') }}
-                                    </h2>
-                                    <p class="text-base sm:text-lg font-medium text-clinical-primary dark:text-sky-400 mt-1.5">
-                                        {{ $doctorProfile['subtitle'] ?? __('brand_subtitle') }}
-                                    </p>
+                        <!-- Full-Bleed Landscape Banner -->
+                        <div class="w-full aspect-[16/9] bg-slate-100 dark:bg-navy-950 overflow-hidden">
+                            @php
+                                $heroPhotoUrl = ($doctor ?? currentDoctor())?->photoUrl();
+                                $heroDoctorName = $doctorProfile['name'] ?? __('brand_name');
+                            @endphp
+                            @if ($heroPhotoUrl)
+                                <img
+                                    src="{{ $heroPhotoUrl }}"
+                                    alt="{{ $heroDoctorName }}"
+                                    loading="eager"
+                                    class="w-full h-full object-cover object-center"
+                                />
+                            @else
+                                <div class="w-full h-full flex items-center justify-center bg-clinical-blue text-white text-6xl font-extrabold">
+                                    {{ ($doctor ?? currentDoctor())?->monogram($locale) ?? 'MD' }}
                                 </div>
+                            @endif
+                        </div>
 
-                                <div class="my-5 border-t border-slate-100 dark:border-slate-800" aria-hidden="true"></div>
-
-                                <ul class="space-y-3.5 text-base sm:text-lg text-slate-700 dark:text-slate-300 text-start">
-                                    @foreach ($heroContent['pillars'] ?? [] as $pillar)
-                                        <li class="flex items-start gap-3">
-                                            <svg class="w-6 h-6 text-clinical-teal shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                            <span>{{ $pillar }}</span>
-                                        </li>
-                                    @endforeach
-                                </ul>
+                        <!-- Content Block -->
+                        <div class="p-6 sm:p-8 flex flex-col justify-center text-start">
+                            <div class="text-center md:text-start">
+                                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-tight">
+                                    {{ $doctorProfile['name'] ?? __('brand_name') }}
+                                </h2>
+                                <p class="text-base sm:text-lg font-medium text-clinical-primary dark:text-sky-400 mt-1.5">
+                                    {{ $doctorProfile['subtitle'] ?? __('brand_subtitle') }}
+                                </p>
                             </div>
+
+                            <div class="my-5 border-t border-slate-100 dark:border-slate-800" aria-hidden="true"></div>
+
+                            <ul class="space-y-3 text-base sm:text-lg text-slate-700 dark:text-slate-300 text-start">
+                                @foreach ($heroContent['pillars'] ?? [] as $pillar)
+                                    <li class="flex items-start gap-3">
+                                        <svg class="w-6 h-6 text-clinical-teal shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        <span>{{ $pillar }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
                     </div>
                 </div>

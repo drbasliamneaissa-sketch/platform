@@ -32,10 +32,10 @@ class ConsultationPlatformTest extends TestCase
             $response->assertSee('dir="'.$case['dir'].'"', false);
             $response->assertSee($case['monogram'], false);
             $response->assertSee('id="open-file"', false);
-            $response->assertSee('md:col-span-5', false);
-            $response->assertSee('md:col-span-7', false);
+            $response->assertSee('aspect-[16/9]', false);
             $response->assertSee('overflow-hidden', false);
-            $response->assertSee('w-full h-full object-cover object-top', false);
+            $response->assertSee('w-full h-full object-cover object-center', false);
+            $response->assertSee('images/baslimane_banner.jpg', false);
             $response->assertDontSee('max-w-[240px]', false);
             $response->assertSee('5,000 DZD', false);
             $response->assertSee($case['notice'], false);

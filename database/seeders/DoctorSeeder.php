@@ -33,7 +33,7 @@ class DoctorSeeder extends Seeder
                     "Université d'Alger (Faculté de Médecine)",
                 ],
                 'signature_path' => null,
-                'photo_path' => 'images/baslimane_aissa.jpeg',
+                'photo_path' => 'images/baslimane_banner.jpg',
                 'brand_color' => '#003366',
                 'locales_allowed' => ['fr', 'ar', 'en'],
                 'purge_days' => 7,
