@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: 'Sakkal Majalla';
+  src: url('/fonts/majallab.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: 'Inter', 'Tajawal', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-arabic: 'Tajawal', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-majalla: 'Sakkal Majalla', 'Tajawal', serif;
+
+  --color-navy-950: #060d1e;
+  --color-navy-900: #0b1329;
+  --color-navy-800: #16223f;
+  --color-clinical-blue: var(--brand, #003366);
+  --color-clinical-primary: #004a99;
+  --color-clinical-sky: #0284c7;
+  --color-clinical-teal: #0d9488;
+}
+
+:root {
+  --brand: #003366;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    @apply bg-white text-slate-900 dark:bg-navy-950 dark:text-slate-100 font-sans antialiased text-lg md:text-xl leading-relaxed transition-colors duration-200;
+  }
+
+  html[dir='rtl'] body {
+    font-family: var(--font-arabic);
+  }
+}
+
+.monogram-seal {
+  font-family: 'Sakkal Majalla', 'Tajawal', serif;
+}
