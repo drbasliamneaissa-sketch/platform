@@ -192,27 +192,26 @@
 <body class="min-h-screen flex flex-col bg-white text-slate-900 dark:bg-navy-950 dark:text-slate-100 antialiased">
 
     <!-- STICKY CLINICAL HEADER -->
-    <header class="sticky top-0 z-50 h-20 w-full border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
-        <nav aria-label="Primary Navigation" class="max-w-7xl mx-auto px-4 sm:px-6 flex h-full items-center justify-between gap-3">
+    <header x-data="{ mobileMenu: false }" class="sticky top-0 z-50 h-20 w-full border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
+        <nav aria-label="Primary Navigation" class="max-w-7xl mx-auto px-4 sm:px-6 flex h-full items-center justify-between gap-4">
             <!-- Brand Block -->
-            <a href="{{ route("home.{$locale}") }}" class="flex items-center gap-2.5 shrink-0 group">
+            <a href="{{ route("home.{$locale}") }}" class="flex items-center gap-2.5 min-w-0 shrink group">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-clinical-blue to-clinical-sky text-white flex items-center justify-center shrink-0 shadow-sm">
                     <span class="{{ ($locale === 'ar' && $doctorMonogram === 'ع') ? 'monogram-seal text-3xl pt-0.5' : 'text-base font-extrabold tracking-tight' }} leading-none" aria-hidden="true">{{ $doctorMonogram }}</span>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="font-bold text-base text-slate-900 dark:text-white leading-tight whitespace-nowrap truncate max-w-[180px] sm:max-w-[220px] xl:max-w-[200px] 2xl:max-w-none">{{ $layoutDoctorProfile['name'] ?? __('brand_name') }}</span>
-                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap truncate max-w-[180px] sm:max-w-[220px] xl:max-w-[200px] 2xl:max-w-none">{{ $layoutDoctorProfile['subtitle'] ?? __('brand_subtitle') }}</span>
+                    <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-tight whitespace-nowrap truncate max-w-[160px] sm:max-w-[210px] xl:max-w-[220px]">{{ $layoutDoctorProfile['name'] ?? __('brand_name') }}</span>
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap truncate max-w-[160px] sm:max-w-[210px] xl:max-w-[220px]">{{ $layoutDoctorProfile['subtitle'] ?? __('brand_subtitle') }}</span>
                 </div>
             </a>
 
             <!-- Center Navigation (Desktop xl+) -->
-            <div class="hidden xl:flex items-center gap-4 2xl:gap-6 min-w-0">
-                <a href="{{ $homeAnchorPrefix }}/#specialties" class="text-[13px] 2xl:text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_specialties') }}</a>
-                <a href="{{ $homeAnchorPrefix }}/#process" class="text-[13px] 2xl:text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_process') }}</a>
-                <a href="{{ route('guides.index.' . $locale) }}" class="text-[13px] 2xl:text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_guides') }}</a>
-                <a href="{{ route('articles.index.' . $locale) }}" class="text-[13px] 2xl:text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_articles') }}</a>
-                <a href="{{ $homeAnchorPrefix }}/#open-file" class="text-[13px] 2xl:text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_open_file') }}</a>
-                <a href="{{ $homeAnchorPrefix }}/#faq" class="text-[13px] 2xl:text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_faq') }}</a>
+            <div class="hidden xl:flex items-center gap-5 shrink-0">
+                <a href="{{ $homeAnchorPrefix }}/#specialties" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_specialties') }}</a>
+                <a href="{{ $homeAnchorPrefix }}/#process" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_process') }}</a>
+                <a href="{{ route('guides.index.' . $locale) }}" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_guides') }}</a>
+                <a href="{{ route('articles.index.' . $locale) }}" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_articles') }}</a>
+                <a href="{{ $homeAnchorPrefix }}/#faq" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_faq') }}</a>
             </div>
 
             <!-- Right Controls: Globe Switcher, Dark Mode, Divider & Auth Actions -->
@@ -338,8 +337,41 @@
                         </div>
                     </div>
                 @endauth
+
+                <!-- Responsive Menu Button (< xl / Zoomed Viewports) -->
+                <button
+                    type="button"
+                    @click="mobileMenu = !mobileMenu"
+                    :aria-expanded="mobileMenu.toString()"
+                    aria-label="Menu"
+                    class="xl:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                    <svg x-show="!mobileMenu" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <svg x-show="mobileMenu" style="display: none;" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
             </div>
         </nav>
+
+        <!-- Responsive Dropdown Navigation (< xl / Zoomed Viewports) -->
+        <div
+            x-show="mobileMenu"
+            @click.outside="mobileMenu = false"
+            x-transition
+            style="display: none;"
+            class="xl:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-lg"
+        >
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col gap-1 text-base font-medium">
+                <a href="{{ $homeAnchorPrefix }}/#specialties" @click="mobileMenu = false" class="px-3 py-2.5 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900">{{ __('nav_specialties') }}</a>
+                <a href="{{ $homeAnchorPrefix }}/#process" @click="mobileMenu = false" class="px-3 py-2.5 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900">{{ __('nav_process') }}</a>
+                <a href="{{ route('guides.index.' . $locale) }}" class="px-3 py-2.5 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900">{{ __('nav_guides') }}</a>
+                <a href="{{ route('articles.index.' . $locale) }}" class="px-3 py-2.5 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900">{{ __('nav_articles') }}</a>
+                <a href="{{ $homeAnchorPrefix }}/#open-file" @click="mobileMenu = false" class="px-3 py-2.5 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900">{{ __('nav_open_file') }}</a>
+                <a href="{{ $homeAnchorPrefix }}/#faq" @click="mobileMenu = false" class="px-3 py-2.5 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900">{{ __('nav_faq') }}</a>
+                @guest
+                    <a href="{{ route('login') }}" class="sm:hidden mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 px-3 py-2.5 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900">{{ __('auth_login') }}</a>
+                @endguest
+            </div>
+        </div>
     </header>
 
     <main class="flex-1">
