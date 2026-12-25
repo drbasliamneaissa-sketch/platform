@@ -21,29 +21,83 @@ return new class extends Migration
 
     public function up(): void
     {
-        // Phase A: Add nullable tenant doctor_id FK + index on all 8 tenant tables
+        $isMysql = in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true);
+
+        // On MySQL, migration 000002 originally renamed doctor_id -> doctor_user_id without renaming the FK constraint.
+        // Normalize any leftover *_doctor_id_foreign constraint on doctor_user_id before adding the tenant doctor_id FK.
+        if ($isMysql) {
+            foreach (['clinical_snippets', 'medical_reports'] as $tableName) {
+                $legacyFkName = "{$tableName}_doctor_id_foreign";
+                $hasLegacyFk = collect(Schema::getForeignKeys($tableName))->contains(
+                    fn (array $fk): bool => ($fk['name'] ?? null) === $legacyFkName
+                        && ($fk['columns'] ?? []) === ['doctor_user_id']
+                );
+
+                if ($hasLegacyFk) {
+                    Schema::table($tableName, function (Blueprint $table) use ($legacyFkName): void {
+                        $table->dropForeign($legacyFkName);
+                    });
+
+                    Schema::table($tableName, function (Blueprint $table): void {
+                        $table->foreign('doctor_user_id')
+                            ->references('id')
+                            ->on('users')
+                            ->cascadeOnDelete();
+                    });
+                }
+            }
+        }
+
+        // Phase A: Add nullable tenant doctor_id FK + index on all 8 tenant tables (idempotent for partial MySQL retries)
         foreach ($this->tenantTables as $tableName) {
-            Schema::table($tableName, function (Blueprint $table): void {
-                $table->foreignId('doctor_id')
-                    ->nullable()
-                    ->after('id')
-                    ->index()
-                    ->constrained('doctors')
-                    ->cascadeOnDelete();
-            });
+            if (! Schema::hasColumn($tableName, 'doctor_id')) {
+                Schema::table($tableName, function (Blueprint $table): void {
+                    $table->foreignId('doctor_id')
+                        ->nullable()
+                        ->after('id')
+                        ->index()
+                        ->constrained('doctors')
+                        ->cascadeOnDelete();
+                });
+
+                continue;
+            }
+
+            $hasTenantFk = collect(Schema::getForeignKeys($tableName))->contains(
+                fn (array $fk): bool => ($fk['columns'] ?? []) === ['doctor_id']
+            );
+            if (! $hasTenantFk) {
+                $hasIndex = Schema::hasIndex($tableName, ['doctor_id']);
+                Schema::table($tableName, function (Blueprint $table) use ($hasIndex): void {
+                    if (! $hasIndex) {
+                        $table->index('doctor_id');
+                    }
+                    $table->foreign('doctor_id')
+                        ->references('id')
+                        ->on('doctors')
+                        ->cascadeOnDelete();
+                });
+            }
         }
 
         // Users remain excluded from the BelongsToDoctor global scope,
         // but staff members belong to a tenant and platform admins hold a dedicated flag.
-        Schema::table('users', function (Blueprint $table): void {
-            $table->foreignId('doctor_id')
-                ->nullable()
-                ->after('role')
-                ->index()
-                ->constrained('doctors')
-                ->nullOnDelete();
-            $table->boolean('is_platform_admin')->default(false)->after('doctor_id');
-        });
+        if (! Schema::hasColumn('users', 'doctor_id')) {
+            Schema::table('users', function (Blueprint $table): void {
+                $table->foreignId('doctor_id')
+                    ->nullable()
+                    ->after('role')
+                    ->index()
+                    ->constrained('doctors')
+                    ->nullOnDelete();
+            });
+        }
+
+        if (! Schema::hasColumn('users', 'is_platform_admin')) {
+            Schema::table('users', function (Blueprint $table): void {
+                $table->boolean('is_platform_admin')->default(false)->after('doctor_id');
+            });
+        }
 
         // Phase B: Backfill any existing rows to tenant #1 (Dr. Baslimane)
         $hasExistingRows = false;
@@ -109,29 +163,43 @@ return new class extends Migration
         }
 
         Schema::table('plans', function (Blueprint $table): void {
-            $table->dropUnique('plans_slug_unique');
-            $table->unique(['doctor_id', 'slug']);
+            if (Schema::hasIndex('plans', 'plans_slug_unique')) {
+                $table->dropUnique('plans_slug_unique');
+            }
+            if (! Schema::hasIndex('plans', ['doctor_id', 'slug'], 'unique')) {
+                $table->unique(['doctor_id', 'slug']);
+            }
         });
 
         Schema::table('site_contents', function (Blueprint $table): void {
-            $table->dropUnique('site_contents_section_key_unique');
-            $table->unique(['doctor_id', 'section_key']);
+            if (Schema::hasIndex('site_contents', 'site_contents_section_key_unique')) {
+                $table->dropUnique('site_contents_section_key_unique');
+            }
+            if (! Schema::hasIndex('site_contents', ['doctor_id', 'section_key'], 'unique')) {
+                $table->unique(['doctor_id', 'section_key']);
+            }
         });
 
         Schema::table('posts', function (Blueprint $table): void {
-            $table->dropUnique('posts_slug_ar_unique');
-            $table->dropUnique('posts_slug_fr_unique');
-            $table->dropUnique('posts_slug_en_unique');
-            $table->unique(['doctor_id', 'slug_ar']);
-            $table->unique(['doctor_id', 'slug_fr']);
-            $table->unique(['doctor_id', 'slug_en']);
+            foreach (['ar', 'fr', 'en'] as $loc) {
+                if (Schema::hasIndex('posts', "posts_slug_{$loc}_unique")) {
+                    $table->dropUnique("posts_slug_{$loc}_unique");
+                }
+                if (! Schema::hasIndex('posts', ['doctor_id', "slug_{$loc}"], 'unique')) {
+                    $table->unique(['doctor_id', "slug_{$loc}"]);
+                }
+            }
         });
 
         Schema::table('medical_guides', function (Blueprint $table): void {
-            $table->dropUnique('medical_guides_slug_ar_unique');
-            $table->dropUnique('medical_guides_slug_fr_unique');
-            $table->unique(['doctor_id', 'slug_ar']);
-            $table->unique(['doctor_id', 'slug_fr']);
+            foreach (['ar', 'fr'] as $loc) {
+                if (Schema::hasIndex('medical_guides', "medical_guides_slug_{$loc}_unique")) {
+                    $table->dropUnique("medical_guides_slug_{$loc}_unique");
+                }
+                if (! Schema::hasIndex('medical_guides', ['doctor_id', "slug_{$loc}"], 'unique')) {
+                    $table->unique(['doctor_id', "slug_{$loc}"]);
+                }
+            }
         });
     }
 

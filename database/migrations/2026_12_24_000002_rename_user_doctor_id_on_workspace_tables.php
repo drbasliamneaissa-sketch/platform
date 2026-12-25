@@ -12,23 +12,53 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('clinical_snippets', function (Blueprint $table): void {
-            $table->renameColumn('doctor_id', 'doctor_user_id');
-        });
+        $isMysql = in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true);
 
-        Schema::table('medical_reports', function (Blueprint $table): void {
-            $table->renameColumn('doctor_id', 'doctor_user_id');
-        });
+        foreach (['clinical_snippets', 'medical_reports'] as $tableName) {
+            if ($isMysql) {
+                Schema::table($tableName, function (Blueprint $table) use ($tableName): void {
+                    $table->dropForeign("{$tableName}_doctor_id_foreign");
+                });
+            }
+
+            Schema::table($tableName, function (Blueprint $table): void {
+                $table->renameColumn('doctor_id', 'doctor_user_id');
+            });
+
+            if ($isMysql) {
+                Schema::table($tableName, function (Blueprint $table): void {
+                    $table->foreign('doctor_user_id')
+                        ->references('id')
+                        ->on('users')
+                        ->cascadeOnDelete();
+                });
+            }
+        }
     }
 
     public function down(): void
     {
-        Schema::table('medical_reports', function (Blueprint $table): void {
-            $table->renameColumn('doctor_user_id', 'doctor_id');
-        });
+        $isMysql = in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true);
 
-        Schema::table('clinical_snippets', function (Blueprint $table): void {
-            $table->renameColumn('doctor_user_id', 'doctor_id');
-        });
+        foreach (['medical_reports', 'clinical_snippets'] as $tableName) {
+            if ($isMysql) {
+                Schema::table($tableName, function (Blueprint $table) use ($tableName): void {
+                    $table->dropForeign("{$tableName}_doctor_user_id_foreign");
+                });
+            }
+
+            Schema::table($tableName, function (Blueprint $table): void {
+                $table->renameColumn('doctor_user_id', 'doctor_id');
+            });
+
+            if ($isMysql) {
+                Schema::table($tableName, function (Blueprint $table): void {
+                    $table->foreign('doctor_id')
+                        ->references('id')
+                        ->on('users')
+                        ->cascadeOnDelete();
+                });
+            }
+        }
     }
 };
