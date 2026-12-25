@@ -193,30 +193,30 @@
 
     <!-- STICKY CLINICAL HEADER -->
     <header class="sticky top-0 z-50 h-20 w-full border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
-        <nav aria-label="Primary Navigation" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-full items-center justify-between gap-4">
+        <nav aria-label="Primary Navigation" class="max-w-7xl mx-auto px-4 sm:px-6 flex h-full items-center justify-between gap-3">
             <!-- Brand Block -->
-            <a href="{{ route("home.{$locale}") }}" class="flex items-center gap-3 shrink-0 group">
+            <a href="{{ route("home.{$locale}") }}" class="flex items-center gap-2.5 shrink-0 group">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-clinical-blue to-clinical-sky text-white flex items-center justify-center shrink-0 shadow-sm">
                     <span class="{{ ($locale === 'ar' && $doctorMonogram === 'ع') ? 'monogram-seal text-3xl pt-0.5' : 'text-base font-extrabold tracking-tight' }} leading-none" aria-hidden="true">{{ $doctorMonogram }}</span>
                 </div>
-                <div class="flex flex-col">
-                    <span class="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight whitespace-nowrap">{{ $layoutDoctorProfile['name'] ?? __('brand_name') }}</span>
-                    <span class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap">{{ $layoutDoctorProfile['subtitle'] ?? __('brand_subtitle') }}</span>
+                <div class="flex flex-col min-w-0">
+                    <span class="font-bold text-base text-slate-900 dark:text-white leading-tight whitespace-nowrap truncate max-w-[180px] sm:max-w-[220px] xl:max-w-[200px] 2xl:max-w-none">{{ $layoutDoctorProfile['name'] ?? __('brand_name') }}</span>
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap truncate max-w-[180px] sm:max-w-[220px] xl:max-w-[200px] 2xl:max-w-none">{{ $layoutDoctorProfile['subtitle'] ?? __('brand_subtitle') }}</span>
                 </div>
             </a>
 
-            <!-- Center Navigation (Desktop) -->
-            <div class="hidden lg:flex items-center gap-7">
-                <a href="{{ $homeAnchorPrefix }}/#specialties" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_specialties') }}</a>
-                <a href="{{ $homeAnchorPrefix }}/#process" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_process') }}</a>
-                <a href="{{ route('guides.index.' . $locale) }}" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_guides') }}</a>
-                <a href="{{ route('articles.index.' . $locale) }}" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_articles') }}</a>
-                <a href="{{ $homeAnchorPrefix }}/#open-file" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_open_file') }}</a>
-                <a href="{{ $homeAnchorPrefix }}/#faq" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_faq') }}</a>
+            <!-- Center Navigation (Desktop xl+) -->
+            <div class="hidden xl:flex items-center gap-4 2xl:gap-6 min-w-0">
+                <a href="{{ $homeAnchorPrefix }}/#specialties" class="text-[13px] 2xl:text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_specialties') }}</a>
+                <a href="{{ $homeAnchorPrefix }}/#process" class="text-[13px] 2xl:text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_process') }}</a>
+                <a href="{{ route('guides.index.' . $locale) }}" class="text-[13px] 2xl:text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_guides') }}</a>
+                <a href="{{ route('articles.index.' . $locale) }}" class="text-[13px] 2xl:text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_articles') }}</a>
+                <a href="{{ $homeAnchorPrefix }}/#open-file" class="text-[13px] 2xl:text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_open_file') }}</a>
+                <a href="{{ $homeAnchorPrefix }}/#faq" class="text-[13px] 2xl:text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">{{ __('nav_faq') }}</a>
             </div>
 
             <!-- Right Controls: Globe Switcher, Dark Mode, Divider & Auth Actions -->
-            <div class="flex items-center gap-2.5 shrink-0">
+            <div class="flex items-center gap-2 shrink-0">
                 <!-- Globe Icon Language Dropdown -->
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false">
                     <button
@@ -273,10 +273,10 @@
                 <span class="hidden sm:block h-5 w-px bg-slate-200 dark:bg-slate-800" aria-hidden="true"></span>
 
                 @guest
-                    <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">
+                    <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center px-2.5 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap">
                         {{ __('auth_login') }}
                     </a>
-                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-clinical-blue hover:bg-clinical-primary text-white text-sm font-semibold transition-colors shadow-sm whitespace-nowrap">
+                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-clinical-blue hover:bg-clinical-primary text-white text-sm font-semibold transition-colors shadow-sm whitespace-nowrap">
                         {{ __('auth_register') }}
                     </a>
                 @endguest
