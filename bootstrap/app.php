@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust reverse proxy headers (Railway, Cloudflare, etc.) so HTTPS, host, and client IP resolve correctly.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'set.locale' => SetLocale::class,
             'role' => EnsureUserHasRole::class,
